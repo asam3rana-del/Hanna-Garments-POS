@@ -1,0 +1,47 @@
+<svg width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Hanna Garments icon" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.38" r="0.75">
+      <stop offset="0" stop-color="#FFFDF7"/>
+      <stop offset="0.6" stop-color="#F3E6CC"/>
+      <stop offset="1" stop-color="#D9BF92"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#D9A94A"/>
+      <stop offset="0.45" stop-color="#B98632"/>
+      <stop offset="0.75" stop-color="#94651F"/>
+      <stop offset="1" stop-color="#CF9F45"/>
+    </linearGradient>
+    <linearGradient id="goldV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FCEBB3"/>
+      <stop offset="0.5" stop-color="#DDAE52"/>
+      <stop offset="1" stop-color="#A9772A"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFBF5"/>
+      <stop offset="1" stop-color="#EFDCC6"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="6"/>
+      <feOffset dy="5"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.5"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- patli gold ring -->
+  <circle cx="256" cy="256" r="222" fill="none" stroke="url(#gold)" stroke-width="5"/>
+  <!-- gold H sutoon -->
+  <g filter="url(#soft)">
+    <rect x="136" y="124" width="60" height="264" rx="30" fill="url(#goldV)"/>
+    <rect x="316" y="124" width="60" height="264" rx="30" fill="url(#goldV)"/>
+  </g>
+  <!-- beech mein hanger par maroon waistcoat -->
+  <g filter="url(#soft)">
+    <path d="M256 214 L256 206 C268 203 268 188 256 188 C249 188 246 193 246 198" fill="none" stroke="#6B1E2E" stroke-width="6" stroke-linecap="round"/>
+    <path d="M241 214 L256 246 L271 214 L291 222 L290 250 L285 263 L287 316 L256 328 L225 316 L227 263 L222 250 L221 222 Z" fill="#7A1F33"/>
+  </g>
+  <!-- gold button patti aur jeb -->
+  <path d="M256 246 L256 326" stroke="#F3D58C" stroke-width="3"/>
+  <circle cx="264" cy="258" r="3.6" fill="#F3D58C"/><circle cx="264" cy="278" r="3.6" fill="#F3D58C"/><circle cx="264" cy="298" r="3.6" fill="#F3D58C"/>
+  <path d="M232 288 L246 288" stroke="#F3D58C" stroke-width="4" stroke-linecap="round"/>
+</svg>
