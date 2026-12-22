@@ -97,6 +97,14 @@ void main() {
     expect(a.cell('Black', 'M')!.stock, 5);
     expect(a.cell('Black', 'L')!.stock, 2);
 
+    // Ek se zyada piece: nayi line ki laagat poori (2 x 700), warna munafa zyada dikhta.
+    final two = await sell(a.cell('Black', 'M')!, 2);
+    final line = (await db.query('sale_items', where: 'invoice=?', whereArgs: [two])).single;
+    final r2 = await repo.exchange(invoice: two, saleItemId: line['id'] as int, newItem: a.cell('Navy', 'M')!.product, qty: 2);
+    expect((await db.query('sale_items', where: 'invoice=?', whereArgs: [r2.newInvoice])).single['cost'], 1400);
+    await repo.exchange(invoice: r2.newInvoice!, saleItemId: (await db.query('sale_items', where: 'invoice=?', whereArgs: [r2.newInvoice])).single['id'] as int, newItem: a.cell('Black', 'L')!.product, qty: 2);
+    a = (await repo.articles()).single;
+
     expect(await repo.startSale(a, percent: 25), 6);
     a = (await repo.articles()).single;
     expect([a.salePrice, a.salePercent], [900, 25]);

@@ -1,5 +1,11 @@
 # Hanna Garments — dukaan ki guide
 
+## Dashboard
+- **4 card:** kul sale (aaj ki bhi), bill, ausat bill, net munafa (sirf Admin) aur pichhli muddat se % farq.
+- **Sale vs Expenses:** 30 din / 3 mahine / saal. Chart par ungli rakhein to asal raqam. Net munafa = sale - laagat + income - kharcha.
+- **Live Sales:** aakhri 5 bill, baqi raqam samet. **Top Selling Articles:** muddat ke hisaab se, stock ki patti (laal = khatam hone wala).
+- Tablet aur PC par baayen menu. Cashier ko sirf aaj ki sale; Manager ko munafa nahi.
+
 ## 1. Naya article (ek hi dafa saare size)
 Dashboard › **Garment Articles** › **New Article**
 - Article no. / naam (`102 Polo`), brand, kis ke liye (Gents / Ladies / Boys / Girls / Baby / Unisex), qism (Polo, Jeans, Kurta ...).

@@ -81,11 +81,44 @@ class ShellNavObserver extends NavigatorObserver {
 }
 
 /// Sidebar ka ek item. [screen] null => Dashboard (stack ki jarr par wapas).
-class _NavItem {
+class ShellNavItem {
   final String id, en, ur;
   final IconData icon;
   final Widget Function()? screen;
-  const _NavItem(this.id, this.en, this.ur, this.icon, [this.screen]);
+  const ShellNavItem(this.id, this.en, this.ur, this.icon, [this.screen]);
+}
+
+/// Menu ki list (role / ijazat ke mutabiq): PC sidebar aur tablet ke dashboard dono mein.
+List<ShellNavItem> shellNavItems() {
+  const am = {'admin', 'manager'};
+  final role = Session.role;
+  return [
+    const ShellNavItem('dashboard', 'Dashboard', 'ڈیش بورڈ', Icons.space_dashboard_outlined),
+    ShellNavItem('sale', 'Sale', 'سیل', Icons.shopping_cart_outlined, () => const SaleScreen()),
+    if (role == 'admin')
+      ShellNavItem('purchase', 'Purchase', 'خریداری', Icons.inventory_2_outlined,
+          () => const RoleGuard(allowed: {'admin'}, child: PurchaseScreen())),
+    ShellNavItem('parties', 'Customers & Suppliers', 'گاہک اور سپلائر', Icons.people_outline,
+        () => const PartyDashboardScreen()),
+    ShellNavItem('articles', 'Garment Articles', 'گارمنٹس آرٹیکل', Icons.grid_view_outlined, () => const ShoeArticlesScreen()),
+    if (role == 'admin')
+      ShellNavItem('exchange', 'Size Exchange', 'سائز تبدیلی', Icons.swap_horiz, () => const ShoeExchangeScreen()),
+    ShellNavItem('sizes', 'Size Stock', 'سائز سٹاک', Icons.straighten, () => const ShoeSizeReportScreen()),
+    ShellNavItem('labels', 'Barcode Stickers', 'بارکوڈ اسٹیکر', Icons.qr_code_2, () => const LabelPrintScreen()),
+    ShellNavItem('items', 'Items', 'آئٹمز', Icons.list_alt, () => const ItemsScreen()),
+    ShellNavItem('day_book', 'Day book', 'روزنامچہ', Icons.menu_book_outlined, () => const DayBookScreen()),
+    if (Permissions.canAnyReport())
+      ShellNavItem('reports', 'Reports', 'رپورٹس', Icons.trending_up, () => const ReportsScreen()),
+    if (Permissions.can('expense'))
+      ShellNavItem('expense', 'Expense', 'اخراجات', Icons.business_center_outlined,
+          () => const PermissionGuard(permission: 'expense', child: ExpenseScreen())),
+    if (Permissions.can('cash_register'))
+      ShellNavItem('cash', 'Cash & Bank', 'کیش اور بینک', Icons.account_balance_outlined,
+          () => const PermissionGuard(permission: 'cash_register', child: CashScreen())),
+    if (am.contains(role))
+      ShellNavItem('backup', 'Backup', 'بیک اپ', Icons.save_outlined, () => const BackupExportScreen()),
+    ShellNavItem('settings', 'Settings', 'سیٹنگز', Icons.settings_outlined, () => const SettingsScreen()),
+  ];
 }
 
 /// PC (Windows) ka dhancha: baayen sidebar (Urdu mein daayen) + beech mein screen.
@@ -160,38 +193,6 @@ class _DesktopShellState extends State<DesktopShell> {
 
   // ------------------------------------------------------------------ navigation
 
-  List<_NavItem> _items() {
-    const am = {'admin', 'manager'};
-    final role = Session.role;
-    return [
-      const _NavItem('dashboard', 'Dashboard', 'ڈیش بورڈ', Icons.space_dashboard_outlined),
-      _NavItem('sale', 'Sale', 'سیل', Icons.shopping_cart_outlined, () => const SaleScreen()),
-      if (role == 'admin')
-        _NavItem('purchase', 'Purchase', 'خریداری', Icons.inventory_2_outlined,
-            () => const RoleGuard(allowed: {'admin'}, child: PurchaseScreen())),
-      _NavItem('parties', 'Customers & Suppliers', 'گاہک اور سپلائر', Icons.people_outline,
-          () => const PartyDashboardScreen()),
-      _NavItem('articles', 'Garment Articles', 'گارمنٹس آرٹیکل', Icons.grid_view_outlined, () => const ShoeArticlesScreen()),
-      if (role == 'admin')
-        _NavItem('exchange', 'Size Exchange', 'سائز تبدیلی', Icons.swap_horiz, () => const ShoeExchangeScreen()),
-      _NavItem('sizes', 'Size Stock', 'سائز سٹاک', Icons.straighten, () => const ShoeSizeReportScreen()),
-      _NavItem('labels', 'Barcode Stickers', 'بارکوڈ اسٹیکر', Icons.qr_code_2, () => const LabelPrintScreen()),
-      _NavItem('items', 'Items', 'آئٹمز', Icons.list_alt, () => const ItemsScreen()),
-      _NavItem('day_book', 'Day book', 'روزنامچہ', Icons.menu_book_outlined, () => const DayBookScreen()),
-      if (Permissions.canAnyReport())
-        _NavItem('reports', 'Reports', 'رپورٹس', Icons.trending_up, () => const ReportsScreen()),
-      if (Permissions.can('expense'))
-        _NavItem('expense', 'Expense', 'اخراجات', Icons.business_center_outlined,
-            () => const PermissionGuard(permission: 'expense', child: ExpenseScreen())),
-      if (Permissions.can('cash_register'))
-        _NavItem('cash', 'Cash & Bank', 'کیش اور بینک', Icons.account_balance_outlined,
-            () => const PermissionGuard(permission: 'cash_register', child: CashScreen())),
-      if (am.contains(role))
-        _NavItem('backup', 'Backup', 'بیک اپ', Icons.save_outlined, () => const BackupExportScreen()),
-      _NavItem('settings', 'Settings', 'سیٹنگز', Icons.settings_outlined, () => const SettingsScreen()),
-    ];
-  }
-
   /// Kaunsa sidebar item roshan ho: stack mein sab se neeche wali sidebar-screen, warna Dashboard.
   String? _activeId() {
     final s = _obs?.stack ?? const [];
@@ -205,7 +206,7 @@ class _DesktopShellState extends State<DesktopShell> {
 
   /// Pehle Dashboard tak wapas (har screen ka apna "unsaved changes" sawal izzat se — maybePop),
   /// phir chuni hui screen. Koi screen jaane na de to wahin ruk jao.
-  Future<void> _go(_NavItem item) async {
+  Future<void> _go(ShellNavItem item) async {
     final nav = _nav;
     final obs = _obs;
     if (nav == null || obs == null || _navigating || obs.popupOnTop) return;
@@ -229,7 +230,7 @@ class _DesktopShellState extends State<DesktopShell> {
   }
 
   void _goId(String id) {
-    for (final i in _items()) {
+    for (final i in shellNavItems()) {
       if (i.id == id) {
         _go(i);
         return;
@@ -361,8 +362,8 @@ class _DesktopShellState extends State<DesktopShell> {
               width: sidebarW,
               child: AbsorbPointer(
                 absorbing: _obs?.popupOnTop ?? false,
-                child: _Sidebar(
-                  items: _items(),
+                child: ShellSidebar(
+                  items: shellNavItems(),
                   activeId: _activeId(),
                   collapsed: collapsed,
                   onTap: _go,
@@ -435,33 +436,35 @@ Future<void> showDesktopShortcuts() async {
   );
 }
 
-class _Sidebar extends StatelessWidget {
-  const _Sidebar({
+class ShellSidebar extends StatelessWidget {
+  const ShellSidebar({
+    super.key,
     required this.items,
     required this.activeId,
     required this.collapsed,
     required this.onTap,
     required this.onLogout,
-    required this.onHelp,
+    this.onHelp,
   });
 
-  final List<_NavItem> items;
+  final List<ShellNavItem> items;
   final String? activeId;
   final bool collapsed;
-  final void Function(_NavItem) onTap;
+  final void Function(ShellNavItem) onTap;
   final VoidCallback onLogout;
-  final VoidCallback onHelp;
+  /// null = tablet (shortcuts / chhota-bara button nahi).
+  final VoidCallback? onHelp;
 
-  static const _bg = Color(0xFF2A0A14); // Hanna Garments gehra maroon
-  static const _accent = Color(0xFFE8B06A); // gold
 
   @override
   Widget build(BuildContext context) {
+    final p = ThemeManager.palette;
     final name = Session.username ?? '';
     final role = Session.role;
     final roleLabel = role.isEmpty ? '' : role[0].toUpperCase() + role.substring(1);
     return Material(
-      color: _bg,
+      color: p.fieldFill,
+      shape: BorderDirectional(end: BorderSide(color: p.border)),
       child: SafeArea(
         child: Column(children: [
           // Brand
@@ -477,21 +480,21 @@ class _Sidebar extends StatelessWidget {
                 ),
                 if (!collapsed) ...[
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('HANNA GARMENTS',
+                      Text('Hanna Garments',
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: Color(0xFFF8EFEA), fontSize: 15.5, fontWeight: FontWeight.w900, letterSpacing: 2)),
-                      Text('EXECUTIVE POS',
+                          style: TextStyle(color: p.textDark, fontSize: 15.5, fontWeight: FontWeight.w900)),
+                      Text('Hanna Solutions',
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: _accent, fontSize: 9.5, fontWeight: FontWeight.w800, letterSpacing: 2.5)),
+                          style: TextStyle(color: p.textMuted, fontSize: 11)),
                     ]),
                   ),
                 ],
               ],
             ),
           ),
-          Divider(height: 1, color: Colors.white.withValues(alpha: 0.1)),
+          Divider(height: 1, color: p.border),
           // Items
           Expanded(
             child: ListView(
@@ -499,23 +502,23 @@ class _Sidebar extends StatelessWidget {
               children: [for (final i in items) _tile(i)],
             ),
           ),
-          Divider(height: 1, color: Colors.white.withValues(alpha: 0.1)),
+          Divider(height: 1, color: p.border),
           // User + controls
           Padding(
             padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
             child: collapsed
                 ? Column(children: [
-                    _iconBtn(Icons.keyboard_outlined, onHelp),
+                    if (onHelp != null) _iconBtn(Icons.keyboard_outlined, onHelp!),
                     _iconBtn(Icons.logout, onLogout),
-                    _iconBtn(Icons.keyboard_double_arrow_right, () => DesktopPrefs.setSidebarCollapsed(false)),
+                    if (onHelp != null) _iconBtn(Icons.keyboard_double_arrow_right, () => DesktopPrefs.setSidebarCollapsed(false)),
                   ])
                 : Column(children: [
                     Row(children: [
                       CircleAvatar(
                         radius: 17,
-                        backgroundColor: _accent,
+                        backgroundColor: p.teal,
                         child: Text(name.isEmpty ? '?' : name.substring(0, 1).toUpperCase(),
-                            style: const TextStyle(color: _bg, fontWeight: FontWeight.bold)),
+                            style: TextStyle(color: ThemeManager.onAccent, fontWeight: FontWeight.bold)),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -523,17 +526,17 @@ class _Sidebar extends StatelessWidget {
                           Text(name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
-                          Text(roleLabel, style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11)),
+                              style: TextStyle(color: p.textDark, fontWeight: FontWeight.bold, fontSize: 13)),
+                          Text(roleLabel, style: TextStyle(color: p.textMuted, fontSize: 11)),
                         ]),
                       ),
                     ]),
                     const SizedBox(height: 8),
                     Row(children: [
-                      _iconBtn(Icons.keyboard_outlined, onHelp),
+                      if (onHelp != null) _iconBtn(Icons.keyboard_outlined, onHelp!),
                       _iconBtn(Icons.logout, onLogout),
                       const Spacer(),
-                      _iconBtn(Icons.keyboard_double_arrow_left, () => DesktopPrefs.setSidebarCollapsed(true)),
+                      if (onHelp != null) _iconBtn(Icons.keyboard_double_arrow_left, () => DesktopPrefs.setSidebarCollapsed(true)),
                     ]),
                   ]),
           ),
@@ -547,33 +550,29 @@ class _Sidebar extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(9),
-          child: Icon(icon, size: 20, color: Colors.white.withValues(alpha: 0.75)),
+          child: Icon(icon, size: 20, color: ThemeManager.palette.textMuted),
         ),
       );
 
-  Widget _tile(_NavItem i) {
+  Widget _tile(ShellNavItem i) {
     final active = i.id == activeId;
-    final fg = active ? Colors.white : Colors.white.withValues(alpha: 0.72);
+    final p = ThemeManager.palette;
+    final fg = active ? p.teal : p.textDark;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Material(
-        color: active ? Colors.white.withValues(alpha: 0.12) : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
+        color: active ? p.cardWhite : Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: active ? BorderSide(color: p.border) : BorderSide.none),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
           onTap: () => onTap(i),
           child: Container(
             height: 44,
             padding: EdgeInsets.symmetric(horizontal: collapsed ? 0 : 12),
-            decoration: active
-                ? const BoxDecoration(
-                    border: BorderDirectional(start: BorderSide(color: _accent, width: 3)),
-                  )
-                : null,
             child: Row(
               mainAxisAlignment: collapsed ? MainAxisAlignment.center : MainAxisAlignment.start,
               children: [
-                Icon(i.icon, size: 21, color: active ? _accent : fg),
+                Icon(i.icon, size: 21, color: active ? p.teal : p.textMuted),
                 if (!collapsed) ...[
                   const SizedBox(width: 14),
                   Expanded(
