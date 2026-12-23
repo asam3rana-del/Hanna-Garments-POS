@@ -181,7 +181,9 @@ class SaleRepository {
   /// Recycle Bin restore ke baad list live refresh.
   Future<void> refreshAfterRestore() => _notify();
 
-  Future<void> _notify() async {
+  Future<void> _notify() => AppDatabase.instance.afterCommit('sales', _emit);
+
+  Future<void> _emit() async {
     final rows = await listAll();
     if (!_controller.isClosed) _controller.add(rows);
   }
@@ -216,7 +218,10 @@ class SaleRepository {
     }
   }
 
-  Future<void> _logAudit(String action, String reference, String details) async {
+  Future<void> _logAudit(String action, String reference, String details) =>
+      AppDatabase.instance.afterCommit('audit:$action:$reference', () => _writeAudit(action, reference, details));
+
+  Future<void> _writeAudit(String action, String reference, String details) async {
     try {
       final db = await AppDatabase.instance.database;
       await db.insert('audit', {
@@ -474,7 +479,7 @@ class SaleRepository {
       throw ArgumentError('Due amount ke liye Customer zaroori hai');
     }
 
-    final db = await AppDatabase.instance.database;
+    final db = await AppDatabase.instance.executor;
 
     // `final` so they stay promotable (non-null) inside the transaction closure.
     final Sale? original;
@@ -540,7 +545,7 @@ class SaleRepository {
       throw ArgumentError('Credit limit se upar ka bill save karne ke liye admin ya manager ki ijazat zaroori hai.');
     }
 
-    await db.transaction((txn) async {
+    await AppDatabase.instance.atomic((txn) async {
       // Same-device concurrent saves are serialized and validated against the
       // ledger snapshot used by this write. Cross-device enforcement still
       // requires a server-authoritative transaction when cloud writes are enabled.
@@ -965,12 +970,11 @@ class SaleRepository {
 
   Future<SaleReturnResult> returnSale(String invoice) async {
     _requireAdmin();
-    final db = await AppDatabase.instance.database;
     Sale? returned;
     int? customerId;
     var balanceBefore = 0.0;
     var returnedAmount = 0.0;
-    await db.transaction((txn) async {
+    await AppDatabase.instance.atomic((txn) async {
       final rows = await txn.query('sales', where: 'invoice=?', whereArgs: [invoice], limit: 1);
       if (rows.isEmpty) throw ArgumentError('Ye bill nahi mila');
       final sale = Sale.fromMap(rows.first);
@@ -1056,7 +1060,7 @@ class SaleRepository {
 
   /// Return ke baad customer ka naam + naya balance utha kar [SaleReturnResult] banao (receipt ke liye).
   Future<SaleReturnResult> _saleReturnResult(String invoice, double returnedTotal, int? customerId, double balanceBefore) async {
-    final db = await AppDatabase.instance.database;
+    final db = await AppDatabase.instance.executor;
     var name = '';
     var balanceAfter = 0.0;
     if (customerId != null) {
@@ -1082,7 +1086,7 @@ class SaleRepository {
   /// qty ho to purani poori-bill [returnSale] chalti hai (status 'returned').
   Future<SaleReturnResult> returnSaleItems(String invoice, Map<int, double> requested) async {
     _requireAdmin();
-    final db = await AppDatabase.instance.database;
+    final db = await AppDatabase.instance.executor;
 
     // Poori bill? (har line ki poori qty) => purana returnSale (exact total + status 'returned').
     final pre = await db.query('sale_items', where: 'invoice=?', whereArgs: [invoice]);
@@ -1103,7 +1107,7 @@ class SaleRepository {
     double returnedTotal = 0;
     int? customerId;
     var balanceBefore = 0.0;
-    await db.transaction((txn) async {
+    await AppDatabase.instance.atomic((txn) async {
       final rows = await txn.query('sales', where: 'invoice=?', whereArgs: [invoice], limit: 1);
       if (rows.isEmpty) throw ArgumentError('Ye bill nahi mila');
       final sale = Sale.fromMap(rows.first);
