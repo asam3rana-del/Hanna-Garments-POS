@@ -6,6 +6,10 @@
 - **Live Sales:** aakhri 5 bill, baqi raqam samet. **Top Selling Articles:** muddat ke hisaab se, stock ki patti (laal = khatam hone wala).
 - Tablet aur PC par baayen menu. Cashier ko sirf aaj ki sale; Manager ko munafa nahi.
 
+## Kharcha aur cash ki categories
+- Pehle se koi category nahi. **Expenses** ya **Cash & Bank** mein **New category** se apni banayein; hatane ke liye category ko der tak dabayein (purani entries nahi mitteen).
+- Cash mein category banate waqt qism chunein: **Income** (munafe mein jama), **Expense** (munafe se kam), **Owner** (malik ka paisa), **Only money moving** (bank transfer waghera).
+
 ## 1. Naya article (ek hi dafa saare size)
 Dashboard › **Garment Articles** › **New Article**
 - Article no. / naam (`102 Polo`), brand, kis ke liye (Gents / Ladies / Boys / Girls / Baby / Unisex), qism (Polo, Jeans, Kurta ...).
