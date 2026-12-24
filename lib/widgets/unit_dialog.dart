@@ -69,6 +69,8 @@ Future<UnitSelection?> showUnitDialog(
   var chosenDefaultUnitIndex = initialDefaultUnitIndex;
   var chosenQuickSaleDefaultUnitIndex = initialQuickSaleDefaultUnitIndex;
 
+  // Jooton / garments mein sirf do unit (carton > pair): teesri sab se choti unit nahi hoti. Purane item par lagi ho to dikhegi.
+  final showTertiary = (initialTertiary != 'None' && initialTertiary.trim().isNotEmpty);
   final primaryCtrl = TextEditingController(text: initialPrimary);
   final secondaryCtrl = TextEditingController(text: initialSecondary == 'None' ? '' : initialSecondary);
   final secondaryQtyCtrl =
@@ -251,6 +253,7 @@ Future<UnitSelection?> showUnitDialog(
                               ],
                             ),
                           ),
+                          if (showTertiary) ...[
                           const SizedBox(height: 16),
                           _UnitCard(
                             emoji: '🔸',
@@ -264,6 +267,7 @@ Future<UnitSelection?> showUnitDialog(
                               ],
                             ),
                           ),
+                          ],
                           // Hanna Garments: "Default Unit" (Sale / Quick Sale) ke chunao hataye — Auto hi kaafi (saada).
                           if (errorText != null)
                             Padding(

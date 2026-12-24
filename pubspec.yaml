@@ -1,7 +1,7 @@
 name: ah_developer_kiryana_store
 description: "Hanna Garments — garments store point of sale (Android + iOS + Windows) by Hanna Solutions."
 publish_to: 'none'
-version: 1.3.2+1
+version: 1.3.3+1
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
