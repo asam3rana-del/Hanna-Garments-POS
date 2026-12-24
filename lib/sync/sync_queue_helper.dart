@@ -36,6 +36,7 @@ class SyncQueueHelper {
   /// Sirf yeh app_settings keys sync hoti hain (baaqi device-specific: printer, login_method ...).
   static const Set<String> syncedAppSettingKeys = {
     'money_categories', // apni kharcha / cash categories (MoneyCategories)
+    'article_options', // apne rang / size (ArticleOptions)
     'shop_name', 'shop_owner', 'shop_phone', 'shop_address', 'receipt_footer', 'currency', 'tax_percent',
     'payment_info', // Raast / JazzCash / bank — wasooli reminders ke neeche (PaymentInfo)
   };
